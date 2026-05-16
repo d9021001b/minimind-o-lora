@@ -6,3 +6,29 @@ __pycache__/
 .claude/
 .specstory/
 .env
+
+# Local environments and generated caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+*.log
+
+# Downloaded model/encoder weights and generated training artifacts
+out/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.parquet
+
+# External model assets downloaded by setup scripts
+model/SenseVoiceSmall/
+model/mimi/
+model/siglip2-base-p32-256-ve/
+scripts/minimind-3o/

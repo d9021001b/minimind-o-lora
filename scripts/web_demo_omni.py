@@ -21,6 +21,7 @@ from PIL import Image
 from pydub import AudioSegment
 from transformers import AutoTokenizer, AutoModelForCausalLM, MimiModel, TextStreamer
 from model.model_omni import MiniMindOmni, OmniConfig
+from model.model_lora_omni import apply_lora_omni, load_lora_omni
 from dataset.omni_dataset import OmniDataset
 from trainer.trainer_utils import setup_seed, log_model_params
 logging.getLogger().setLevel(logging.ERROR)
@@ -84,6 +85,11 @@ def load_hf_model(model_path):
             model.audio_encoder.to(device)
         if model.vision_encoder:
             model.vision_encoder.to(device)
+        if args.lora_path.lower() != "none":
+            apply_lora_omni(model, rank=args.lora_rank, alpha=args.lora_alpha, target=args.lora_target)
+            load_lora_omni(model, args.lora_path)
+            model = model.half().eval().to(device)
+            print(f'LoRA loaded: {args.lora_path}')
         name = os.path.basename(model_path)
         params = sum(p.numel() for p in model.parameters()) / 1e6
         print(f'已加载 {name}，参数量：{params:.2f}M')
@@ -270,6 +276,10 @@ if __name__ == '__main__':
     parser.add_argument('--open_thinking', default=0, type=int, choices=[0, 1])
     parser.add_argument('--top_p', default=0.85, type=float)
     parser.add_argument('--port', default=8888, type=int)
+    parser.add_argument('--lora_path', default='none', type=str)
+    parser.add_argument('--lora_target', default='ocr_wide', choices=['ocr', 'ocr_wide', 'thinker', 'vision', 'all_square'])
+    parser.add_argument('--lora_rank', default=8, type=int)
+    parser.add_argument('--lora_alpha', default=16, type=int)
     args = parser.parse_args()
 
     device = args.device
