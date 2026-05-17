@@ -277,7 +277,7 @@ if __name__ == '__main__':
     parser.add_argument('--top_p', default=0.85, type=float)
     parser.add_argument('--port', default=8888, type=int)
     parser.add_argument('--lora_path', default='none', type=str)
-    parser.add_argument('--lora_target', default='ocr_wide', choices=['ocr', 'ocr_wide', 'thinker', 'vision', 'all_square'])
+    parser.add_argument('--lora_target', default='ocr_wide', choices=['ocr', 'ocr_wide', 'asr', 'audio', 'thinker', 'vision', 'all_square'])
     parser.add_argument('--lora_rank', default=8, type=int)
     parser.add_argument('--lora_alpha', default=16, type=int)
     args = parser.parse_args()

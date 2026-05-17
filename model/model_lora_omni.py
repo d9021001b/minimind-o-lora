@@ -40,6 +40,8 @@ def apply_lora_omni(model, rank=8, alpha=16, dropout=0.0, target="ocr"):
     target_markers = {
         "ocr": ("model.layers.", "vision_proj."),
         "ocr_wide": ("model.layers.", "vision_proj.", "lm_head"),
+        "asr": ("model.layers.", "audio_proj.", "lm_head"),
+        "audio": ("audio_proj.",),
         "thinker": ("model.layers.",),
         "vision": ("vision_proj.",),
         "all_square": ("",),
@@ -54,7 +56,7 @@ def apply_lora_omni(model, rank=8, alpha=16, dropout=0.0, target="ocr"):
             continue
         if not any(marker in name for marker in target_markers):
             continue
-        if target != "ocr_wide" and module.in_features != module.out_features:
+        if target not in ("ocr_wide", "asr") and module.in_features != module.out_features:
             continue
         parent, child_name = _resolve_parent(model, name)
         setattr(parent, child_name, LoRALinear(module, rank=rank, alpha=alpha, dropout=dropout))
