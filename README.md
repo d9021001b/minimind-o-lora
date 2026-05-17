@@ -11,6 +11,7 @@
 - OCR LoRA 訓練腳本與 smoke test 腳本，方便先用小批次確認 GPU 訓練流程。
 - OCR LoRA 推論腳本，可載入 base MiniMind-O 與 LoRA adapter 測試圖片文字辨識。
 - 台語 ASR LoRA 腳本，可下載台語語音資料並微調「語音輸入 -> 文字轉錄」能力。
+- Heuristic Skill Layer，可在不載入 LoRA、不更新權重的情況下，用 skill card、few-shot 與規則強化特定任務行為。
 - Gradio WebUI 啟動腳本，支援在 WebUI 中載入 OCR LoRA adapter。
 - `.gitignore` 已排除本機模型、dataset、checkpoint、log、cache 與 `.venv/`。
 
@@ -71,6 +72,12 @@ model/siglip2-base-p32-256-ve
 .\run_omni_webui_taigi_asr_lora.ps1
 ```
 
+啟動不使用 LoRA、只套用 heuristic skills 的 WebUI：
+
+```powershell
+.\run_omni_webui_heuristic_skills.ps1
+```
+
 ## 主要檔案
 
 | 檔案 | 用途 |
@@ -81,10 +88,13 @@ model/siglip2-base-p32-256-ve
 | `scripts/prepare_taigi_asr_lora_dataset.py` | 建立台語 ASR LoRA 訓練用 parquet dataset |
 | `trainer/train_lora_asr_omni.py` | MiniMind-O 台語 ASR LoRA 微調腳本 |
 | `scripts/infer_asr_lora_omni.py` | 台語 ASR LoRA 單檔語音推論腳本 |
+| `scripts/heuristic_skill_layer.py` | 不更新權重的 heuristic skill prompt layer |
+| `heuristic_skills/skills.json` | 台語 ASR、OCR、台灣地名保護等 skill cards |
 | `model/model_lora_omni.py` | LoRA layer 包裝、儲存與載入工具 |
 | `scripts/web_demo_omni.py` | 已加上 `--lora_path` 等參數，可在 WebUI 載入 LoRA |
 | `OCR_LORA_README.md` | OCR LoRA 補充說明 |
 | `TAIGI_ASR_LORA_README.md` | 台語 ASR LoRA 補充說明 |
+| `HEURISTIC_SKILLS_README.md` | Heuristic Skill Layer 補充說明 |
 | `README_upstream_zh-CN.md` | 上游 MiniMind-O 原始簡中說明 |
 | `README_en.md` | 上游 MiniMind-O 英文說明 |
 

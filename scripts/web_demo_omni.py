@@ -22,6 +22,7 @@ from pydub import AudioSegment
 from transformers import AutoTokenizer, AutoModelForCausalLM, MimiModel, TextStreamer
 from model.model_omni import MiniMindOmni, OmniConfig
 from model.model_lora_omni import apply_lora_omni, load_lora_omni
+from scripts.heuristic_skill_layer import HeuristicSkillLayer
 from dataset.omni_dataset import OmniDataset
 from trainer.trainer_utils import setup_seed, log_model_params
 logging.getLogger().setLevel(logging.ERROR)
@@ -33,7 +34,7 @@ warnings.filterwarnings('ignore')
 
 model_lock = Lock()
 
-model, tokenizer, device, mimi_model, asr_model = None, None, None, None, None
+model, tokenizer, device, mimi_model, asr_model, skill_layer = None, None, None, None, None, None
 voices_data = {}
 builtin_voices, clone_voices = set(), set()
 
@@ -147,6 +148,11 @@ def chat_stream(prompt, audio_input=None, image_input=None, voice_name="default"
         v = voices_data[voice_name]
         ref_codes = v['ref_codes'].unsqueeze(0).to(device)
         spk_emb = v['spk_emb'].half().unsqueeze(0).to(device) if 'spk_emb' in v else None
+
+    if skill_layer is not None:
+        prompt, applied_skills = skill_layer.augment_prompt(prompt, has_audio=audio_input is not None, has_image=image_input is not None)
+        if applied_skills:
+            print(f"[HeuristicSkills] {', '.join(applied_skills)}")
 
     messages = (history or []) + [{"role": "user", "content": prompt}]
     open_thinking = bool(args.open_thinking)
@@ -280,9 +286,21 @@ if __name__ == '__main__':
     parser.add_argument('--lora_target', default='ocr_wide', choices=['ocr', 'ocr_wide', 'asr', 'audio', 'thinker', 'vision', 'all_square'])
     parser.add_argument('--lora_rank', default=8, type=int)
     parser.add_argument('--lora_alpha', default=16, type=int)
+    parser.add_argument('--heuristic_skills', default='../heuristic_skills/skills.json', type=str)
+    parser.add_argument('--disable_heuristic_skills', action='store_true')
     args = parser.parse_args()
 
     device = args.device
+    if not args.disable_heuristic_skills and args.heuristic_skills.lower() != 'none':
+        skill_path = args.heuristic_skills
+        if not os.path.isabs(skill_path):
+            skill_path = os.path.abspath(os.path.join(os.path.dirname(__file__), skill_path))
+        if os.path.exists(skill_path):
+            skill_layer = HeuristicSkillLayer(skill_path)
+            print(f'Heuristic skills loaded: {skill_path}')
+        else:
+            print(f'Heuristic skills not found: {skill_path}')
+
     model_dict = scan_hf_models(args.load_from)
     if not model_dict:
         print(f"未在 {os.path.abspath(args.load_from)} 找到 transformers 模型")

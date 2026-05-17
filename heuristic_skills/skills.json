@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "description": "Frozen-weight heuristic skills for MiniMind-O. These cards are applied at inference time and do not update model weights.",
+  "skills": [
+    {
+      "name": "taigi_asr_transcription",
+      "enabled": true,
+      "priority": 100,
+      "modalities": ["audio"],
+      "triggers": ["台語", "臺語", "閩南語", "Hokkien", "Taigi", "語音", "轉寫", "辨識", "ASR"],
+      "instruction": "你正在執行台語語音轉寫 skill。請把輸入語音逐字轉寫成文字，只輸出轉寫結果，不要解釋。台語可能混合漢字、台羅、白話字或地名音譯；不確定時保留你最有把握的片段，不要自行翻譯成華語。",
+      "few_shots": [
+        {"user": "台語語音：大屯橋", "assistant": "大屯橋"},
+        {"user": "台語語音：台南高鐵站", "assistant": "台南高鐵站"}
+      ]
+    },
+    {
+      "name": "strict_ocr_transcription",
+      "enabled": true,
+      "priority": 90,
+      "modalities": ["image"],
+      "triggers": ["OCR", "ocr", "逐字", "辨識", "圖片中的文字", "文字內容"],
+      "instruction": "你正在執行圖片 OCR skill。請逐字辨識圖片中的所有可見文字，保留原始換行與標點，只輸出 OCR 結果。不要描述圖片，不要補充不存在的文字。",
+      "few_shots": []
+    },
+    {
+      "name": "taiwan_place_name_guard",
+      "enabled": true,
+      "priority": 40,
+      "modalities": ["audio", "image", "text"],
+      "triggers": ["台南", "高鐵", "車站", "地名", "地址"],
+      "instruction": "若內容包含台灣地名、車站名或地址，請優先保留原始專名寫法，不要把地名改寫成近音但錯誤的字。",
+      "few_shots": []
+    }
+  ]
+}
